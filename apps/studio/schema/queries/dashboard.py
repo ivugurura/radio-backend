@@ -31,19 +31,19 @@ from apps.studio.schema.types import (
 )
 from apps.studio.services.permissions import Perm, require_perm
 
-# Rough capacity budget for the VPS (2 vCPU, 8 GB RAM, 100 GB disk, 8 TB/month).
-# Disk is in GiB: a "100 GB" disk formats to ~93 GiB usable.
-VPS_DISK_GB = 93
+# Rough capacity budget for the VPS (4 vCPU, 16 GB RAM, 200 GB disk, 16 TB/month).
+# Disk is in GiB: a "200 GB" disk formats to ~186 GiB usable.
+VPS_DISK_GB = 186
 DISK_RESERVED_GB = {
-    "system": 15,  # OS, packages, 4 GB swap, logs/journal
-    "databases": 8,  # Postgres, Redis, local backups
-    "web_apps": 10,  # prod + staging web app, FastAPI service
-    "headroom": 10,  # ext4 reserved blocks, ffmpeg scratch, safety margin
+    "system": 15,  # OS, packages, 4 GB swap, 2 GB journal, logs
+    "databases": 20,  # Postgres, Redis, 14 days of local dumps
+    "web_apps": 30,  # ivugurura web app and its uploads (songs, images, books)
+    "headroom": 15,  # ext4 reserved blocks, ffmpeg scratch, safety margin
 }
-STUDIOS_DISK_GB = VPS_DISK_GB - sum(DISK_RESERVED_GB.values())  # ~50 GiB
+STUDIOS_DISK_GB = VPS_DISK_GB - sum(DISK_RESERVED_GB.values())  # ~106 GiB
 
-VPS_BANDWIDTH_BYTES = 8 * 10**12  # 8 TB per month
-BANDWIDTH_RESERVED_BYTES = 1 * 10**12  # web apps, uploads, backups
+VPS_BANDWIDTH_BYTES = 16 * 10**12  # 16 TB per month
+BANDWIDTH_RESERVED_BYTES = 2 * 10**12  # web apps, uploads, backups
 STREAMING_BANDWIDTH_BYTES = VPS_BANDWIDTH_BYTES - BANDWIDTH_RESERVED_BYTES
 
 # Capacity moves slowly (disk use, 30-day listening), so it is cached per studio.
