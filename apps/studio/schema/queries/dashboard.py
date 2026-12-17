@@ -327,12 +327,14 @@ class DashboardQuery(graphene.ObjectType):
             track = ev.track
             if not track:
                 return None
+            # Stored as a Decimal with milliseconds; GraphQL Int rejects fractions.
+            duration = track.duration_seconds
             return QueueItem(
                 id=track.id,
                 title=track.title or "Untitled",
                 artist=track.artist or "",
                 startedAt=ev.started_at,
-                durationSec=track.duration_seconds,
+                durationSec=round(duration) if duration is not None else None,
                 coverUrl=None,
                 isCurrent=is_current,
             )
